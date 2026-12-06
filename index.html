@@ -97,6 +97,15 @@
     .category-title { font-size: 1.5rem; margin-bottom: 1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: #2D3142; }
 
     .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+    .catalog-grid.category-home { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 1rem; }
+    .category-tile { background: #fff; border: 1px solid #eee; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; padding: 0; text-align: center; color: #2D3142; font: inherit; transition: transform .2s; }
+    .category-tile:hover, .category-tile:focus-visible { transform: translateY(-3px); outline: 2px solid var(--accent-purple); }
+    .category-tile-media { height: 145px; display: flex; align-items: center; justify-content: center; background: #f7f7f7; color: var(--accent-purple); font-size: 2rem; }
+    .category-tile-media img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .category-tile-label { display: block; padding: .85rem .4rem .35rem; font-size: .9rem; font-weight: 700; }
+    .category-tile-count { display: block; padding: 0 .4rem .85rem; font-size: .75rem; color: #666; }
+    .category-home-back { margin-left: auto; border: 0; background: #f0eafa; color: var(--accent-purple); border-radius: 20px; padding: .55rem .85rem; font: inherit; font-size: .78rem; cursor: pointer; }
+    @media (max-width: 600px) { .catalog-grid.category-home { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; } .category-tile-media { height: 115px; } .category-title { flex-wrap: wrap; } }
     .card {
       background: var(--card-bg); border-radius: var(--radius); overflow: hidden;
       box-shadow: var(--shadow); transition: transform 0.3s ease; display: flex; flex-direction: column; position: relative; cursor: pointer;
@@ -423,7 +432,7 @@
 
   <!-- CONTEÚDO DO CATÁLOGO -->
   <main>
-    <h2 class="category-title" id="category-title"><i class="fa-solid fa-border-all"></i> Todos os Produtos</h2>
+    <h2 class="category-title" id="category-title"><i class="fa-solid fa-border-all"></i> Todas as Categorias</h2>
     <div class="subcategories-bar" id="subcategories-bar" style="display: none;"></div>
     <div class="catalog-grid" id="catalog-grid"></div>
   </main>
@@ -2132,6 +2141,7 @@
       try {
         const saved = JSON.parse(sessionStorage.getItem(CATALOG_VIEW_KEY) || 'null');
         if (!saved || typeof saved !== 'object') return null;
+        if (!saved.productId) return null;
         currentCategory = saved.category || 'todos';
         currentSubCategory = saved.subcategory || 'todos';
         return saved.productId ? String(saved.productId) : null;
@@ -2150,6 +2160,7 @@
       renderAdminProductsList();
       renderAdminCategoriesList();
       renderCategoriesMenu();
+      renderSubcategoriesBar();
       loadGithubConfig();
       if (savedProductId && products.some(p => String(p.id) === savedProductId)) {
         openProductDetail(savedProductId);
@@ -2326,7 +2337,7 @@
         if (savedBannerSlider) savedBannerSlider.style.display = 'none';
 
         const savedTitle = savedDoc.getElementById('category-title');
-        if (savedTitle) savedTitle.innerHTML = '<i class="fa-solid fa-border-all"></i> Todos os Produtos';
+        if (savedTitle) savedTitle.innerHTML = '<i class="fa-solid fa-border-all"></i> Todas as Categorias';
 
         ['adminModal', 'productModal'].forEach(id => {
           const modal = savedDoc.getElementById(id);
@@ -2613,6 +2624,45 @@
       const titleEl = document.getElementById('category-title');
       if (!grid) return;
 
+      grid.classList.toggle('category-home', currentCategory === 'todos');
+      if (currentCategory === 'todos') {
+        titleEl.innerHTML = '<i class="fa-solid fa-border-all"></i> Todas as Categorias';
+        const groups = new Map();
+        products.forEach(p => {
+          const cat = (p.category || '').trim().toLowerCase();
+          if (!cat) return;
+          if (!groups.has(cat)) groups.set(cat, []);
+          groups.get(cat).push(p);
+        });
+        grid.replaceChildren();
+        [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).forEach(([cat, items]) => {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'category-tile';
+          const media = document.createElement('span');
+          media.className = 'category-tile-media';
+          const cover = items.map(p => p.images?.[0] || p.image).find(Boolean);
+          const fallback = () => { media.replaceChildren(); const icon = document.createElement('i'); icon.className = 'fa-solid fa-tag'; media.append(icon); };
+          if (cover) {
+            const img = document.createElement('img');
+            img.src = cover;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.addEventListener('error', fallback, {once:true});
+            media.append(img);
+          } else fallback();
+          const label = document.createElement('span');
+          label.className = 'category-tile-label';
+          label.textContent = cat.toUpperCase();
+          const count = document.createElement('span');
+          count.className = 'category-tile-count';
+          count.textContent = items.length + (items.length === 1 ? ' produto' : ' produtos');
+          tile.append(media, label, count);
+          tile.addEventListener('click', () => filterCategory(cat));
+          grid.append(tile);
+        });
+        return;
+      }
       let filtered = products;
       if (currentCategory !== 'todos') {
         filtered = filtered.filter(p => p.category && p.category.toLowerCase() === currentCategory.toLowerCase());
@@ -2621,7 +2671,14 @@
         filtered = filtered.filter(p => p.subcategory && p.subcategory.toUpperCase() === currentSubCategory.toUpperCase());
       }
 
-      titleEl.innerHTML = `<i class="fa-solid fa-border-all"></i> ${currentCategory === 'todos' ? 'Todos os Produtos' : currentCategory.toUpperCase()}`;
+      titleEl.innerHTML = '<i class="fa-solid fa-border-all"></i>';
+      titleEl.append(document.createTextNode(' ' + currentCategory.toUpperCase()));
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'category-home-back';
+      back.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Categorias';
+      back.addEventListener('click', () => filterCategory('todos'));
+      titleEl.append(back);
 
       if (filtered.length === 0) {
         grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #777; padding: 2rem;">Nenhum produto cadastrado.</p>`;
@@ -2655,7 +2712,7 @@
 
       container.innerHTML = categories.map(cat => `
         <button class="tab-btn ${currentCategory === cat ? 'active' : ''}" onclick="filterCategory('${cat}')">
-          <i class="fa-solid fa-${cat === 'todos' ? 'border-all' : 'tag'}"></i> ${cat.toUpperCase()}
+          <i class="fa-solid fa-${cat === 'todos' ? 'border-all' : 'tag'}"></i> ${cat === 'todos' ? 'TODAS AS CATEGORIAS' : cat.toUpperCase()}
         </button>
       `).join('');
     }
