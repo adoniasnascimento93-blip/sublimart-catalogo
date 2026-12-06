@@ -2059,8 +2059,9 @@
     "title": "Topos de bolo",
     "price": "",
     "desc": "Topos de bolo simples e efeito 3D com temas variados à escolha do cliente",
-    "image": "https://i.imgur.com/rVvu9Y7.jpeg",
+    "image": "https://i.imgur.com/6VeBj1j.png",
     "images": [
+      "https://i.imgur.com/6VeBj1j.png",
       "https://i.imgur.com/rVvu9Y7.jpeg",
       "https://i.imgur.com/BONz979.jpeg",
       "https://i.imgur.com/tBDw3pT.jpeg"
@@ -2647,7 +2648,7 @@
     function renderCategoriesMenu() {
       const container = document.getElementById('navTabsContainer');
       if (!container) return;
-      const categories = ['todos', ...new Set(products.map(p => p.category ? p.category.toLowerCase() : ''))].filter(Boolean);
+      const categories = ['todos', ...[...new Set(products.map(p => p.category ? p.category.toLowerCase() : ''))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }))];
 
       container.innerHTML = categories.map(cat => `
         <button class="tab-btn ${currentCategory === cat ? 'active' : ''}" onclick="filterCategory('${cat}')">
