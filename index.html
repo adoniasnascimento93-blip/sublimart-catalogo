@@ -291,6 +291,36 @@
       #sublimart-particles { opacity: .55; }
     }
 
+  
+    /* NATAL 2026 — tema sazonal */
+    :root {
+      --primary-gradient: linear-gradient(125deg,#164e3a,#0b3026 52%,#79252e);
+      --accent-magenta:#a12635;
+      --accent-purple:#8d2633;
+      --accent-blue:#176448;
+      --shadow:0 8px 24px rgba(5,30,20,.22);
+    }
+    body { background:radial-gradient(ellipse at 15% 0%,#285b42 0%,transparent 52%),radial-gradient(ellipse at 95% 75%,#52252b 0%,transparent 48%),#0b3026; background-attachment:fixed; }
+    header { padding-top:3.3rem; border-bottom:3px solid #d9b76c; background:radial-gradient(ellipse at 50% 0%,#ffffff16,transparent 65%),var(--primary-gradient); }
+    header h1 { color:#fff5d8; text-shadow:0 2px 12px #0005; letter-spacing:.035em; }
+    .christmas-lights { position:absolute; inset:0 0 auto; height:28px; overflow:hidden; pointer-events:none; display:flex; justify-content:space-around; border-top:2px solid #d9b76c88; }
+    .christmas-lights span { width:9px;height:15px;border-radius:45%;margin-top:5px;background:#ffe3a0;box-shadow:0 0 12px #ffd879; transform:rotate(12deg); }
+    .christmas-lights span:nth-child(3n) { background:#ef6873;box-shadow:0 0 12px #ef6873;transform:rotate(-12deg); }
+    .christmas-lights span:nth-child(3n+1) { background:#9ae6b4;box-shadow:0 0 12px #9ae6b4; }
+    .christmas-greeting { display:inline-flex; align-items:center; gap:.5rem; border:1px solid #e8c77c88; border-radius:30px; padding:.35rem 1rem; color:#fff1c9; background:#0002; font-size:.8rem; font-weight:600; margin:0 auto 1rem; }
+    body > nav { position:sticky; top:0; background:#fffaf0; border-bottom:1px solid #d9b76c; }
+    .btn-categories-menu { box-shadow:0 4px 15px #174d3a30; }
+    .category-title { color:#fff4d8; }
+    .category-tile,.card { border:1px solid #d9b76c; box-shadow:var(--shadow); }
+    .category-tile-label { color:#164e3a; }
+    .category-tile-count { color:#666; }
+    .category-home-back { background:#fff4d8; color:#164e3a; }
+    .subcategories-bar { background:#fffaf0; border:1px solid #d9b76c; }
+    .btn-buy,.btn-buy-modal { background:#16734b; }
+    footer { background:#09251e; border-top:2px solid #d9b76c; }
+    .christmas-footer { color:#f5d99b; font-weight:600; margin-bottom:.8rem; }
+    @media(max-width:600px) { header {padding-top:2.8rem;} .christmas-lights span:nth-child(even){display:none;} .christmas-greeting{font-size:.72rem;} }
+
   </style>
 </head>
 <body>
@@ -308,14 +338,14 @@
       const pointer = { x: -1000, y: -1000, active: false, radius: 135 };
       const particles = [];
       let width = 0, height = 0, raf = 0;
-      const colors = ['rgba(0, 180, 216,', 'rgba(123, 44, 191,', 'rgba(255, 0, 122,', 'rgba(120, 190, 255,'];
+      const colors = ['rgba(255, 255, 255,', 'rgba(255, 218, 145,', 'rgba(255, 245, 220,', 'rgba(210, 235, 225,'];
 
       function createParticle() {
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - .5) * .42,
-          vy: (Math.random() - .5) * .42,
+          vx: (Math.random() - .5) * .3,
+          vy: Math.random() * .55 + .25,
           size: Math.random() * 2.1 + .55,
           alpha: Math.random() * .48 + .2,
           color: colors[Math.floor(Math.random() * colors.length)]
@@ -402,6 +432,8 @@
 
   <!-- HEADER -->
   <header>
+    <div class="christmas-lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="christmas-greeting">🎄 Natal SUBLIMArt • Presentes que encantam</div>
     <h1>SUBLIMArt</h1>
     <p>Personalizados e Sublimação de Alta Qualidade</p>
     
@@ -599,6 +631,7 @@
 
   <!-- RODAPÉ -->
   <footer>
+    <div class="christmas-footer">✨ Feliz Natal! Que cada detalhe vire arte e alegria. ✨</div>
     <p><strong>SUBLIMArt Personalizados</strong> — Transformando suas ideias em arte.</p>
     <div class="footer-contacts">
       <a href="https://wa.me/5592992914876" target="_blank" class="wa-link"><i class="fa-brands fa-whatsapp"></i> (92) 99291-4876</a>
